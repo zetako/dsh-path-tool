@@ -64,7 +64,7 @@ flowchart LR
 
 ## 安装
 
-要求：DSH `>=0.2.1-rc.5 <0.3.0`（见 `package.json` 的 `engines.dsh`），Node.js ≥ 22。
+要求：DSH `>=0.2.0-rc.1`，不设上限（见 `package.json` 的 `engines.dsh`），Node.js ≥ 22。
 
 ### 方式一：从本地目录安装（推荐用于本仓库）
 
@@ -130,7 +130,7 @@ curl -s -X PUT http://127.0.0.1:3080/dsh-path-tool/prefs \
 
 ## 兼容性
 
-- 声明 `engines.dsh: ">=0.2.1-rc.5 <0.3.0"`。DSH 在安装与 profile 启动时都会校验该范围，越界会要求显式豁免，而不是静默组合出问题。
+- 声明 `engines.dsh: ">=0.2.0-rc.1"`，只设下界、不设上限。下界取插件所用接口齐备的最早版本；DSH 在安装与 profile 启动时都会校验该范围，低于下界会要求显式豁免，而不是静默组合出问题。没有上限也就意味着更新的 DSH 不会被版本检查拦下，未来接口若发生破坏性变更，需要本插件发新版适配。
 - **Windows 不支持**：本插件针对 POSIX 的 `PATH` 与 argv 形态实现，Windows 上会得到空的默认值、沙盒放宽不生效。DSH 官方 profile 目前也不以 Windows 为主目标。
 - 沙盒后端由 DSH 的沙盒包动态选择；插件只识别上述三种 argv 形态，遇到不认识的形态会原样返回、不做改写（并打日志说明）。
 - `lib/prefs.mjs` 在模块加载时读取 `DSH_HOME`，修改 `DSH_HOME` 需要重启 DSH 才生效。

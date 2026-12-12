@@ -64,7 +64,7 @@ The plugin patches `ctx.sandbox.confine()` and appends writable directories to t
 
 ## Installation
 
-Requirements: DSH `>=0.2.1-rc.5 <0.3.0` (see `engines.dsh` in `package.json`) and Node.js ≥ 22.
+Requirements: DSH `>=0.2.0-rc.1`, with no upper bound (see `engines.dsh` in `package.json`), and Node.js ≥ 22.
 
 ### Option 1: install from a local directory (recommended for this repo)
 
@@ -130,7 +130,7 @@ When `status.sandboxAttached` is `false`, the configuration page shows a notice:
 
 ## Compatibility
 
-- Declares `engines.dsh: ">=0.2.1-rc.5 <0.3.0"`. DSH validates that range both at install time and at profile startup; an out-of-range DSH requires an explicit exemption instead of silently composing a broken tree.
+- Declares `engines.dsh: ">=0.2.0-rc.1"` — a lower bound only, with no upper limit. The lower bound is the earliest DSH release that provides every interface the plugin uses. DSH validates that range both at install time and at profile startup; an older DSH requires an explicit exemption instead of silently composing a broken tree. With no upper bound, newer DSH releases are not blocked by the version check, so a future breaking interface change needs a new plugin release.
 - **Windows is not supported**: the plugin targets the POSIX `PATH` and argv shapes. On Windows the defaults are empty and sandbox widening does not apply.
 - The sandbox backend is chosen dynamically by DSH's sandbox package. The plugin only recognizes the three argv shapes above; anything unrecognized is returned untouched (and logged).
 - `lib/prefs.mjs` reads `DSH_HOME` at module load time, so changing `DSH_HOME` requires a DSH restart.
