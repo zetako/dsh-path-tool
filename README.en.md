@@ -64,7 +64,7 @@ The plugin patches `ctx.sandbox.confine()` and appends writable directories to t
 
 ## Installation
 
-Requirements: DSH `>=0.2.1-rc.5 <0.3.0` (see `engines.dsh` in `package.json`) and Node.js ≥ 22.
+Requirements: DSH `^0.4.0-rc.1` (see `engines.dsh` in `package.json`) and Node.js ≥ 22.
 
 ### Option 1: install from a local directory (recommended for this repo)
 
@@ -91,7 +91,7 @@ Plugins page → Installed → **Terminal PATH Tool** (`dsh-path-tool`) → Conf
 | Injection position | "Prepend" puts these directories ahead of the system `PATH`; "Append" only applies when the system `PATH` has no match | Prepend |
 | Extra writable directories (workspace-write) | Only effective in `workspace-write`; missing directories are created automatically | `GOCACHE` and `~/go/pkg/mod` |
 
-Preferences are authoritative in `$DSH_HOME/dsh-path-tool/prefs.json` (`DSH_HOME` defaults to `~/.dsh`). You can edit that file directly or use the route:
+Preferences are authoritative in `$DSH_HOME/dsh-path-tool/prefs.json` (`DSH_HOME` defaults to `~/.dsh`). You can edit that file directly or use the route (the route keeps DSH WebServer's authentication admission, so a direct curl call must carry the current session's authentication Cookie):
 
 ```bash
 # Read current prefs, platform defaults, and sandbox attach status
@@ -116,7 +116,7 @@ A `GET` response looks like this:
 
 When `status.sandboxAttached` is `false`, the configuration page shows a notice: the host exposes no usable `ctx.sandbox`, so "extra writable directories" has no effect (PATH injection is unaffected).
 
-> **Security note**: `dsh-host-webserver` does no authentication of its own; it relies on binding to a loopback address (default `127.0.0.1`) plus DSH's trusted-host mechanism. If you expose the Web UI to others through a reverse proxy or `--trusted-host`, **anyone who can open that UI can rewrite this plugin's preferences** — including putting arbitrary directories on the `PATH` and granting arbitrary writable paths. Do not expose a DSH running this plugin to untrusted users.
+> **Security note**: this plugin's preference route explicitly declares `auth: 'required'` and is protected by DSH's authentication. If you expose an already-signed-in Web UI to others, or bypass DSH's authentication and source checks through a reverse proxy, anyone able to reach that route can rewrite this plugin's preferences — including putting arbitrary directories on the `PATH` and granting arbitrary writable paths. Do not expose a DSH running this plugin to untrusted users.
 
 ## Verifying
 
@@ -130,7 +130,7 @@ When `status.sandboxAttached` is `false`, the configuration page shows a notice:
 
 ## Compatibility
 
-- Declares `engines.dsh: ">=0.2.1-rc.5 <0.3.0"`. DSH validates that range both at install time and at profile startup; an out-of-range DSH requires an explicit exemption instead of silently composing a broken tree.
+- Declares `engines.dsh: "^0.4.0-rc.1"`. DSH validates that range both at install time and at profile startup; an out-of-range DSH requires an explicit exemption instead of silently composing a broken tree.
 - **Windows is not supported**: the plugin targets the POSIX `PATH` and argv shapes. On Windows the defaults are empty and sandbox widening does not apply.
 - The sandbox backend is chosen dynamically by DSH's sandbox package. The plugin only recognizes the three argv shapes above; anything unrecognized is returned untouched (and logged).
 - `lib/prefs.mjs` reads `DSH_HOME` at module load time, so changing `DSH_HOME` requires a DSH restart.

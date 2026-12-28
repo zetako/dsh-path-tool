@@ -64,7 +64,7 @@ flowchart LR
 
 ## 安装
 
-要求：DSH `>=0.2.1-rc.5 <0.3.0`（见 `package.json` 的 `engines.dsh`），Node.js ≥ 22。
+要求：DSH `^0.4.0-rc.1`（见 `package.json` 的 `engines.dsh`），Node.js ≥ 22。
 
 ### 方式一：从本地目录安装（推荐用于本仓库）
 
@@ -91,7 +91,7 @@ Plugins 页 → 已安装 → **终端路径工具**（`dsh-path-tool`）→ 配
 | 注入位置 | 「前置」让这些目录优先于系统 PATH；「后置」只在系统 PATH 找不到时才生效 | 前置 |
 | workspace-write 额外可写目录 | 仅在 `workspace-write` 下生效；不存在的目录会自动创建 | `GOCACHE` 与 `~/go/pkg/mod` |
 
-偏好以 `$DSH_HOME/dsh-path-tool/prefs.json` 为权威（`DSH_HOME` 缺省为 `~/.dsh`）。也可以直接编辑该文件，或用路由读写：
+偏好以 `$DSH_HOME/dsh-path-tool/prefs.json` 为权威（`DSH_HOME` 缺省为 `~/.dsh`）。也可以直接编辑该文件，或用路由读写（该路由沿用 DSH WebServer 的认证准入，直接用 curl 调用时需要携带当前会话的认证 Cookie）：
 
 ```bash
 # 读取当前偏好、平台默认值与沙盒接入状态
@@ -116,7 +116,7 @@ curl -s -X PUT http://127.0.0.1:3080/dsh-path-tool/prefs \
 
 `status.sandboxAttached` 为 `false` 时配置界面上会出现提示——它表示 Host 侧没有可用的 `ctx.sandbox`，此时「额外可写目录」不生效（PATH 注入不受影响）。
 
-> **安全提醒**：`dsh-host-webserver` 本身不做鉴权，它靠绑定回环地址（默认 `127.0.0.1`）与 DSH 的 trusted-host 机制来限制访问。如果你用反向代理或 `--trusted-host` 把 Web UI 暴露给他人，那么**任何能打开这个界面的人都能改写插件的偏好**——包括往 PATH 里塞任意目录、放行任意可写路径。不要把带本插件的 DSH 暴露给不可信的用户。
+> **安全提醒**：本插件的偏好路由显式声明 `auth: 'required'`，由 DSH 的认证机制保护。如果你把已登录的 Web UI 暴露给他人，或通过反向代理绕过 DSH 的认证与来源检查，那么任何能访问该路由的人都能改写插件的偏好——包括往 PATH 里塞任意目录、放行任意可写路径。不要把带本插件的 DSH 暴露给不可信的用户。
 
 ## 验证
 
@@ -130,7 +130,7 @@ curl -s -X PUT http://127.0.0.1:3080/dsh-path-tool/prefs \
 
 ## 兼容性
 
-- 声明 `engines.dsh: ">=0.2.1-rc.5 <0.3.0"`。DSH 在安装与 profile 启动时都会校验该范围，越界会要求显式豁免，而不是静默组合出问题。
+- 声明 `engines.dsh: "^0.4.0-rc.1"`。DSH 在安装与 profile 启动时都会校验该范围，越界会要求显式豁免，而不是静默组合出问题。
 - **Windows 不支持**：本插件针对 POSIX 的 `PATH` 与 argv 形态实现，Windows 上会得到空的默认值、沙盒放宽不生效。DSH 官方 profile 目前也不以 Windows 为主目标。
 - 沙盒后端由 DSH 的沙盒包动态选择；插件只识别上述三种 argv 形态，遇到不认识的形态会原样返回、不做改写（并打日志说明）。
 - `lib/prefs.mjs` 在模块加载时读取 `DSH_HOME`，修改 `DSH_HOME` 需要重启 DSH 才生效。

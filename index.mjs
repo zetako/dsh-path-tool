@@ -114,6 +114,8 @@ export function apply(ctx) {
   const disposeRoute = ctx.webServer.register({
     kind: 'exact',
     path: PREFS_PATH,
+    // 偏好页只在已登录的 Web UI 内使用，显式声明需要认证准入。
+    auth: 'required',
     handler: (req, res) => {
       if (req.method === 'PUT' || req.method === 'POST') {
         let body = ''
